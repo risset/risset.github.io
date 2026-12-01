@@ -37,7 +37,6 @@
             packages = with pkgs; [
               go
               hugo
-              git
               just
               emacsWithOxHugo.${system}
               self.packages.${system}.ox-hugo-export
