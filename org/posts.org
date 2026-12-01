@@ -1,9 +1,11 @@
 #+hugo_base_dir: ../
 #+hugo_section: posts
 #+options: author:nil num:nil
+#+todo: TODO | DONE
+#+startup: logdone
 
 * Posts
-** Hello, world!
+** DONE Hello, world!
 :PROPERTIES:
 :EXPORT_FILE_NAME: hello-world
 :EXPORT_DATE: 2024-09-24
@@ -18,7 +20,7 @@ This is an obligatory first post to have something to upload while I
 think of some actual things to write about. Hopefully it will be the first
 of many!
 
-** Book Recommendation: 100 Go Mistakes
+** DONE Book Recommendation: 100 Go Mistakes
 :PROPERTIES:
 :EXPORT_FILE_NAME: book-recommendation-100-go-mistakes
 :EXPORT_DATE: 2024-10-01
@@ -46,7 +48,7 @@ you might have been making. Making mistakes is central to learning.
 
 A nice website that covers information from the book can be found [[https://100go.co/][here]].
 
-** Isolated Development Environments with Nix Flakes
+** DONE Isolated Development Environments with Nix Flakes
 :PROPERTIES:
 :EXPORT_FILE_NAME: isolated-development-environments-with-nix-flakes
 :EXPORT_DATE: 2024-10-01
@@ -141,7 +143,7 @@ Other posts I've found that cover this topic:
 
 [[https://determinate.systems/posts/nix-direnv/][Effortless dev environments with Nix and direnv]]
 
-** How I (Now) Compose Electronic Music
+** DONE How I (Now) Compose Electronic Music
 :PROPERTIES:
 :EXPORT_FILE_NAME: how-i-compose-electronic-music
 :EXPORT_DATE: 2025-05-30T01:30:05+01:00
@@ -275,7 +277,7 @@ You can listen to my latest composition for free below:
 {{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=2354509927/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/emerge-v1 title="emerge_v1 by Liam Wyllie" >}}
 #+end_export
 
-** How I Compose Electronic Music (Part 2)
+** DONE How I Compose Electronic Music (Part 2)
 :PROPERTIES:
 :EXPORT_FILE_NAME: how-i-compose-electronic-music-part-2
 :EXPORT_DATE: 2026-01-31T15:38:00Z
@@ -404,8 +406,15 @@ longer, more complex pieces.
 {{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=3461835501/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/1 title="1 by Liam Wyllie" >}}
 #+end_export
 
-** Being More Organised With Emacs
-** A quick update from me: my new job and some of the other things I've been working on
+** TODO Being More Organised With Emacs
+:PROPERTIES:
+:EXPORT_FILE_NAME: being-more-organised-with-emacs
+:EXPORT_DATE: 2026-01-31T15:38:00Z
+:EXPORT_HUGO_TAGS: emacs
+:END:
+test...
+
+** DONE A quick update from me: my new job and some of the other things I've been working on
 :PROPERTIES:
 :EXPORT_FILE_NAME: a-quick-update
 :EXPORT_DATE: 2026-12-01
