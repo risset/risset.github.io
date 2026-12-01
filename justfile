@@ -1,6 +1,6 @@
 build:
 	ox-hugo-export
-	hugo --baseURL=https://risset.github.io
+	hugo --baseURL=http://composingsystems.net
 
 run:
 	ox-hugo-export
