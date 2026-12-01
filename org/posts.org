@@ -287,9 +287,7 @@ You can listen to my latest composition for free below:
 
 *** Background
 
-#+begin_export markdown
-[In a previous post, I outlined a system for composing electronic music.]({{< relref "how-i-compose-electronic-music.md" >}})
-#+end_export
+[[file:posts.org::*How I (Now) Compose Electronic Music][In a previous post, I outlined a system for composing electronic music.]]
 
 It was based on recording synthesis output from cl-collider (A Common Lisp
 library that acts as a client to the SuperCollider sound server) code into
