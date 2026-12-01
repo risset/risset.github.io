@@ -25,9 +25,8 @@ of many!
 :EXPORT_HUGO_TAGS: go
 :END:
 
-#+begin_export markdown
-![100 Go Mistakes](https://m.media-amazon.com/images/I/61NeUE0NQvL._AC_UF894,1000_QL80_.jpg#center)&nbsp;
-#+end_export
+#+attr_html: :class align-center :alt 100 Go Mistakes
+[[https://m.media-amazon.com/images/I/61NeUE0NQvL._AC_UF894,1000_QL80_.jpg]]
 
 When I was first learning Go, I read the excellent /The Go Programming Language/. It had a lot of the same clarity, conciseness and wisdom as the classic /The C Programming Language/ book, otherwise known as K&R (Brian Kernighan was a co-author of both books). The first real program I wrote in Go was adapted from an exercise in the book; a concurrent file downloader that I expanded to be a downloader of images from various web APIs.
 
@@ -54,9 +53,8 @@ A nice website that covers information from the book can be found [[https://100g
 :EXPORT_HUGO_TAGS: nix
 :END:
 
-#+begin_export markdown
-![Nix](https://images.squarespace-cdn.com/content/v1/584219d403596e3099e0ee9b/1578463161482-9TP0R9IPL8OH49I1UZXF/nix_logo.png#center)&nbsp;
-#+end_export
+#+attr_html: :class align-center :alt Nix
+[[https://images.squarespace-cdn.com/content/v1/584219d403596e3099e0ee9b/1578463161482-9TP0R9IPL8OH49I1UZXF/nix_logo.png]]
 
 A practice I've been following lately is creating isolated development
 environments for my programming projects, so that their dependencies
@@ -189,9 +187,8 @@ like physical modular synthesizers.
 
 SuperCollider has a client-server architecture:
 
-#+begin_export markdown
-![SuperCollider Architecture](https://doc.sccode.org/Guides/scEn.png)&nbsp;
-#+end_export
+#+attr_html: :alt SuperCollider Architecture
+[[https://doc.sccode.org/Guides/scEn.png]]
 
 - scsynth is a server that does the actual audio synthesis.
 - sclang or other clients send OSC messages to the scsynth server, to do things like play synths.
