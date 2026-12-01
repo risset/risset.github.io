@@ -1,0 +1,49 @@
+:root[data-theme="dark"] {
+    --theme: #282A36;
+    --entry: rgba(25, 25, 25, 0.40);
+    --primary: rgba(235, 235, 255, 0.96);
+    --secondary: rgba(235, 235, 255, 0.66);
+    --tertiary: rgba(1, 1, 5, 0.32);
+    --content: rgba(235, 235, 255, 0.82);
+    --hljs-bg: #2e2e33;
+    --code-bg: #37383e;
+    --radius: 0px;
+}
+
+.header-nav {
+    max-width: calc(var(--main-width) + var(--gap) * 2);
+}
+
+.logo > a {
+    color: #bd93f9;
+}
+
+.logo > a::before {
+    content: "λ";
+    color: var(--primary);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.post-content img {
+    max-width: min(100%, 600px);
+    max-height: 600px;
+    width: auto;
+    height: auto;
+}
+
+.center-caption figcaption {
+  text-align: center;
+}
+
+figure.align-center img {
+    display: block;
+    margin-inline: auto;
+}
+
+.terms-tags a {
+    border-radius: 0px;
+}

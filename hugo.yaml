@@ -1,0 +1,45 @@
+title: "risset.github.io"
+baseURL: "https://risset.github.io"
+languageCode: "en-us"
+theme: ["github.com/adityatelange/hugo-PaperMod"]
+enableGitInfo: false
+
+caches:
+  images:
+    dir: :cacheDir/images
+
+params:
+  assets:
+    css:
+      - extended/custom.css
+  homeInfoParams:
+    Title: risset.github.io
+    Content: >
+  tags: true
+  description:
+  defaultTheme: "dark"
+  disableThemeToggle: true
+  hideSummary: true
+  ShowReadingTime: false
+  ShowShareButtons: false
+  ShowPostNavLinks: false
+  ShowBreadCrumbs: false
+  ShowCodeCopyButtons: false
+  ShowWordCount: false
+  ShowRssButtonInSectionTermList: true
+  ShowTags: true
+  disableSpecial1stPost: true
+  disableScrollToTop: false
+  comments: true
+  hidemeta: false
+  showtoc: true
+  tocopen: true
+
+menu:
+  main:
+    - name: "tags"
+      url: "/tags/"
+
+markup:
+  highlight:
+    style: dracula

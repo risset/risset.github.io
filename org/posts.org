@@ -1,0 +1,468 @@
+#+hugo_base_dir: ../
+#+hugo_section: posts
+#+hugo_auto_set_lastmod: nil
+#+options: author:nil num:nil
+
+* Posts
+** Hello, world!
+:PROPERTIES:
+:EXPORT_FILE_NAME: hello-world
+:EXPORT_DATE: 2024-09-24
+:END:
+
+I've been wanting to create a new blog for a while. I've always
+enjoyed technical writing and sharing my thoughts and findings with
+others. It's a nice way of expressing myself, and the process of writing
+posts forces me to refine my understanding.
+
+This is an obligatory first post to have something to upload while I
+think of some actual things to write about. Hopefully it will be the first
+of many!
+
+** Book Recommendation: 100 Go Mistakes
+:PROPERTIES:
+:EXPORT_FILE_NAME: book-recommendation-100-go-mistakes
+:EXPORT_DATE: 2024-10-01
+:EXPORT_HUGO_TAGS: go
+:END:
+
+#+begin_export markdown
+![100 Go Mistakes](https://m.media-amazon.com/images/I/61NeUE0NQvL._AC_UF894,1000_QL80_.jpg#center)&nbsp;
+#+end_export
+
+When I was first learning Go, I read the excellent /The Go Programming Language/. It had a lot of the same clarity, conciseness and wisdom as the classic /The C Programming Language/ book, otherwise known as K&R (Brian Kernighan was a co-author of both books). The first real program I wrote in Go was adapted from an exercise in the book; a concurrent file downloader that I expanded to be a downloader of images from various web APIs.
+
+After programming in Go for a few years now, I haven't referred to textbooks much. The main exception would be for topics around concurrency, where I found Katherine Cox-Buday's /Concurrency in Go/ to be a wonderful resource.
+
+Recently however I have been reading Teiva Harsanyi's /100 Go Mistakes/. It's
+now the book that I would recommend to every intermediate Go
+programmer who really wants to improve their mastery over the
+language. It collects a lot of the pitfalls and intricacies that I've
+either learned the hard way in the past, or had to come across in
+isolated articles and blog posts. I think resources like this have a
+lot of value for people that already know the /syntax/ of a language,
+but want to improve their application of it. There's also something
+quite engaging about the format of this book. Rather than just
+consuming passive information, you're /challenged/ about mistakes that
+you might have been making. Making mistakes is central to learning.
+
+A nice website that covers information from the book can be found [[https://100go.co/][here]].
+
+** Isolated Development Environments with Nix Flakes
+:PROPERTIES:
+:EXPORT_FILE_NAME: isolated-development-environments-with-nix-flakes
+:EXPORT_DATE: 2024-10-01
+:EXPORT_HUGO_TAGS: nix
+:END:
+
+#+begin_export markdown
+![Nix](https://images.squarespace-cdn.com/content/v1/584219d403596e3099e0ee9b/1578463161482-9TP0R9IPL8OH49I1UZXF/nix_logo.png#center)&nbsp;
+#+end_export
+
+A practice I've been following lately is creating isolated development
+environments for my programming projects, so that their dependencies
+are managed separately from other packages on the system. Some of the
+benefits of this approach:
+
+- each project can have different versions of packages.
+- packages that are only needed for a single project don't have to be installed globally.
+- experimenting with new languages and frameworks becomes trivial and doesn't result in the system accumulating cruft over time.
+
+Some of these benefits may seem similar to what can be achieved by using containers, and Docker. However, while containers are great for deployment, from my experience /Nix/, the focus of this post, generally provides a better local development experience. I'm also specifically talking about package/dependency isolation here, rather than process isolation, which is a problem that containers solve rather than Nix.
+
+*** Background on Nix
+
+I've dabbled in [[https://nixos.org/explore/][Nix]] in various forms on and off for a few years now. For those who aren't familiar with it, it's a package manager for Unix-like operating systems that aims to solve various problems around package management.
+
+There's also the /Nix/ language, which is used by the package manager; it's what package build specifications (which Nix calls /Derivations/) are written in. Last but not least, there's the Linux distribution /NixOS/, which applies the same principles to the configuration of an entire Linux system.
+
+It's difficult to do Nix justice with my brief explanation here (it's a complex tool solving complex problems) and I still have a lot of learning to do myself about its intricacies. I'd
+recommend giving a read of some of the original [[https://edolstra.github.io/pubs/phd-thesis.pdf][PhD thesis]] to learn more about it; my understanding became a bit clearer from reading about the problems Nix was trying to solve and some of the resultant design decisions.
+
+I mentioned Docker/containers earlier. One of the key differences between Docker and Nix is that Nix /guarantees reproducable builds/, which is more difficult to achieve with containers, due to the nature of how images tend to be built. [[https://nix.dev/tutorials/nixos/building-and-running-docker-images.html][Nix can also be used to build containers from Nix expressions!]]
+
+*** Nix Flakes
+
+My approach to per-project isolated development environments uses Nix flakes, which are an experimental Nix feature (in practice flakes are very widely used and I haven't personally experienced any issues so far). The [[https://github.com/tweag/rfcs/blob/flakes/rfcs/0049-flakes.md][Nix Flake proposal RFC]] provides a good explanation for why flakes came about. Namely: improved reproducability, standardisation and composability for Nix expressions.
+
+**** Example
+
+Here's a minimal ~flake.nix~ example that builds a dev shell with the ~go~ compiler, the ~gopls~ language server and the ~delve~ debugger.
+
+#+begin_src nix
+{
+  description = "Some Go project...";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-utils.url = "github:numtide/flake-utils";
+  };
+
+  outputs = {
+    nixpkgs,
+    flake-utils,
+    ...
+  }:
+    flake-utils.lib.eachDefaultSystem (
+      system: let
+        pkgs = nixpkgs.legacyPackages.${system};
+        nativeBuildInputs = with pkgs; [
+          go
+          gopls
+          delve
+        ];
+        buildInputs = with pkgs; [];
+        lib = pkgs.lib;
+      in {
+        devShells.default = pkgs.mkShell {inherit nativeBuildInputs buildInputs; };
+      }
+    );
+}
+#+end_src
+
+Combined with [[https://direnv.net/][direnv]], I can simply ~cd~ to the directory containing this ~flake.nix~ file, and ~go~, ~gopls~ and ~delve~ will be available in my ~PATH~. The Emacs ~direnv~ package integrates this into my editor too.
+
+**** Templates
+
+/Flake templates/ allow initialising new projects with pre-defined nix flake expressions and files. Running ~nix flake show templates~ displays a list of templates that can be used, and ~nix flake init -t template#<template name>~ will initialise a project with that template. The default templates come from https://github.com/NixOS/templates but you can also create your own repository of flake templates. [[https://oppi.li/posts/novice_nix:_flake_templates/][Here's a great explanation on how to do that and an introduction to flake templates in general]].
+
+*** Alternative approaches
+
+There are two projects I'm aware of that build upon the concept of Nix-based development environments, which many may find useful.
+
+**** [[https://devenv.sh/][devenv]]
+
+I tried this tool out briefly. It seemed to offer a higher-level of abstraction than the sort of devShell flake seen in this post. For example, instead of specifying each package needed for your language stack explicitly, you can just write ~languages.go.enable = true~. I thought this was neat, but I didn't want to introduce yet another tool into my workflow. I also wasn't happy with it adding even more boilerplate (than already present from using flakes + direnv) to each of my repos; e.g. a ~.devenv~ directory, ~devenv.yaml~ file, etc. I think once I've hit a limit with what I can achieve with my current way of doing things, I'll probably take another look at devenv.
+
+**** [[https://www.jetify.com/devbox][devbox]]
+
+Seems to be similar to devenv, but with more of the Nix details abstracted away from the user. It still depends upon Nix, but you don't have to write any Nix language expressions, just JSON configs. It could be a good choice for developers that want to harness Nix without delving into the language right away, which can be a bit esoteric especially if you aren't particularly comfortable with pure functional languages.
+
+*** Further reading
+
+Other posts I've found that cover this topic:
+
+[[https://determinate.systems/posts/nix-direnv/][Effortless dev environments with Nix and direnv]]
+
+** How I (Now) Compose Electronic Music
+:PROPERTIES:
+:EXPORT_FILE_NAME: how-i-compose-electronic-music
+:EXPORT_DATE: 2025-05-30T01:30:05+01:00
+:EXPORT_HUGO_TAGS: music supercollider lisp
+:END:
+
+*** Background
+
+I've been making electronic music on and off for what is approaching 15 years now. Throughout that journey, I've used a startlingly wide variety of software:
+
+- *Digital Audio Workstations (DAWs)*: Logic, Cubase, Ableton Live
+- *Trackers*: Renoise
+- *Graphical programming / multimedia environments*: Max/MSP, PureData
+- *Music-orientated programming languages*: SuperCollider
+
+I've never been fully happy with any of them though. I usually
+disliked the music I was making, partly because I felt I couldn't express
+what I wanted to with these tools. I spent years scrapping the music I
+created, except for when I was forced to submit things for school
+assignments (my university degree was in /Music Computing/).
+
+*** The SuperCollider Language
+
+For actually producing sounds, I've always been very happy with
+SuperCollider. That is, once I got my bearings with it, as the
+learning curve is quite steep. What I like about SuperCollider
+compared to both VST plugins and physical synthesizers, is that I feel
+far less limited in what I can do. I can translate the ideas and
+things I hear in my head much more readily, and I'm always learning
+new things.
+
+One of SuperCollider's best features is called [[https://doc.sccode.org/Guides/Multichannel-Expansion.html][multichannel
+expansion]]. Passing
+a list as an argument to a UGen (SuperCollider's basic sonic building
+blocks: oscillators, filters etc.) will expand that UGen across
+multiple channels, with a different argument being used for each
+channel. This is amazing for creating dense and layered sounds, and I
+could never go back to other synthesis methods without this
+feature. Of course, every UGen argument can be another UGen too, much
+like physical modular synthesizers.
+
+*** Enter Common Lisp
+
+SuperCollider has a client-server architecture:
+
+#+begin_export markdown
+![SuperCollider Architecture](https://doc.sccode.org/Guides/scEn.png)&nbsp;
+#+end_export
+
+- scsynth is a server that does the actual audio synthesis.
+- sclang or other clients send OSC messages to the scsynth server, to do things like play synths.
+
+As a result of this, it's possible to use other programming languages to communicate with the SuperCollider server instead of sclang. This is good, because sclang has some issues. Namely, the tooling and editor support isn't great, and the syntax can be quite verbose compared to other languages.
+
+I've tried a few SuperCollider client libraries for different
+languages in the past few years, and the best by far experience has
+been [[https://github.com/byulparan/cl-collider][cl-collider]], a Common
+Lisp library:
+
+- It's actively-maintained and supports everything I'd need from SuperCollider.
+- Lisp syntax is very minimal, so it doesn't get in your way, ideal for music work.
+- I use Emacs as my editor, which makes the lisp-editing experience a joy.
+- The language is extensible through macros, and lends itself to creating your own domain-specific languages in general.
+
+Here's what one of my Common Lisp sound definitions looks like:
+
+#+begin_src lisp
+(p :clouds
+  (rand (+ 10 (* 10 (lf-noise2.ar 20))))
+  (trigger (impulse.ar rand))
+  (env (decay2.ar trigger 0.05 0.15))
+  (snd (mi-plaits.ar 30 1 0.3 0.7 0.5))
+  (snd (* snd env))
+  (snd (mi-rings.ar snd 0 50 0.2 0.6 :damp 0.9))
+  (snd (mi-clouds.ar snd 2 (lf-noise2.ar 20) 1 1))
+  (snd (mi-clouds.ar snd 0.5 (lf-noise2.ar 20) 0 0)))
+#+end_src
+
+#+begin_export markdown
+&nbsp;
+
+It's dependent on the following <span class="tooltip" data-tooltip="A brief explanation of the word.">*macro*</span>:
+#+end_export
+
+#+begin_src lisp
+(defmacro p (name &body bindings)
+  (let* ((final-binding (car (last bindings)))
+         (final-name (if (consp final-binding)
+                         (car final-binding)
+                         (error "invalid binding"))))
+    `(progn
+       (pushnew ,name *proxy-names*)
+       (proxy ,name
+              (let* (,@bindings
+                     (,final-name (splay.ar ,final-name)))
+                ,final-name)))))
+#+end_src
+
+#+begin_export markdown
+&nbsp;
+#+end_export
+
+This is the first actually useful macro I've written in Common Lisp. It does the following:
+- Accept a name (e.g. /:clouds/) and a set of "let bindings" as arguments.
+- Extract the final left-hand name from the let bindings (e.g. "snd")
+- Call the *PROXY* function from cl-collider, passing the name and a call to *LET\** with my bindings, while also appending a final binding (the call to *SPLAY.AR* for the aforementioned final left-hand name).
+
+The aim here is reduce as much boilerplate as possible in my sound
+definitions, which lisp macros are perfect for. I'm still quite new to
+Common Lisp, but the flexibility here makes me excited to spend more
+time working with it.
+
+*** A Happy Medium?
+
+While I love using SuperCollider for sound synthesis, in the past I've
+never found an approach to actually composing music with it that has
+yielded satisfying results. I dislike generative and algorithmic
+music, and I prefer to arrange my music by hand. With
+SuperCollider, I would spend a long time creating compelling sounds but
+not being able to properly tie them together into a full piece.
+
+At a high-level, my current approach now works like this:
+- I write code in lisp to create sounds via SuperCollider.
+- Using [[https://github.com/ExistentialAudio/BlackHole][BlackHole]], I'm able to route audio from the SuperCollider server, to Ableton Live audio channels, which I can be recording to while modifying my lisp code.
+- When I'm satisfied with some recorded audio, I'm able to slice and arrange it, stretch it and otherwise manipulate it as I see fit with all of Live's facilities.
+
+Over time, I may gradually start increasing the amount of compositional work that's being automated in lisp rather than done by hand in the DAW. For now, I'm prioritising getting things done, and I feel more productive musically than I ever have.
+
+You can listen to my latest composition for free below:
+
+#+begin_export markdown
+{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=2354509927/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/emerge-v1 >}}
+#+end_export
+
+** How I Compose Electronic Music (Part 2)
+:PROPERTIES:
+:EXPORT_FILE_NAME: how-i-compose-electronic-music-part-2
+:EXPORT_DATE: 2026-01-31T15:38:00Z
+:EXPORT_HUGO_TAGS: music supercollider lisp
+:END:
+
+*** Background
+
+#+begin_export markdown
+[In a previous post, I outlined a system for composing electronic music.]({{< relref "how-i-compose-electronic-music.md" >}})
+#+end_export
+
+It was based on recording synthesis output from cl-collider (A Common Lisp
+library that acts as a client to the SuperCollider sound server) code into
+Ableton Live audio channels, and then manually sequencing the audio.
+
+This system worked well, but I soon started to want to program the composition itself,
+and not just the synthesised audio.
+
+Therefore, I started developing my Common Lisp music system in this direction.
+
+*** Core Idea: Synth event generators
+
+The system mainly revolves around stateful functions that return values that evolve over time.
+
+This is achieved via the "let-over-lambda" pattern in Common Lisp, where you define functions that:
+- bind values via [[https://www.lispworks.com/documentation/HyperSpec/Body/s_let_l.htm][LET]]
+- return a lambda function that closes over the bound values
+
+These then act as "generator" functions that can return numeric values used as
+synth parameters, or entire synth events; where synth events are property lists
+that describe a synth and its parameters to schedule on the SuperCollider
+server.
+
+Here's an example of one that cycles through a list of values:
+
+#+begin_src lisp
+(defun cycle (list)
+  (let* ((vec (coerce list 'vector))
+         (len (length vec))
+         (i -1))
+    (lambda ()
+      (setf i (mod (1+ i) len))
+      (aref vec i))))
+#+end_src
+
+And a synth event generator that uses it:
+
+#+begin_src lisp
+(defun ascending-bells ()
+  (let ((pitch (cycle '(71 76 81))))
+    (lambda ()
+      (list :bell
+            :out bus0
+            :amp 1
+            :pitch (funcall pitch)
+            :decay 8
+            :timbre 0.5
+            :morph 1.0
+            :harm 0.5))))
+#+end_src
+
+When the return value of this function is bound to a variable, it can then be
+called repeatedly, which returns a new synth event each time:
+
+#+begin_src lisp
+(defparameter *tmp-synth* (ascending-bells))
+
+(funcall *tmp-synth*) ; event with pitch = 71
+(funcall *tmp-synth*) ; event with pitch = 76
+(funcall *tmp-synth*) ; event with pitch = 81
+; ...
+#+end_src
+
+**** Further reading
+
+There's an entire book about Common Lisp, which is named after this pattern.
+
+https://letoverlambda.com/textmode.cl/guest/chap2.html#sec_5
+
+I still consider myself more of an intermediate Lisp programmer, so there's much
+content there that I still need to internalise, however it has been a useful
+resource for deepening my understanding of using closures in Lisp.
+
+*** Higher-level compositional structure
+
+These synth event generators are powerful, but we can't program music without
+having a way of scheduling their invocation over time.
+
+**** Markov chains
+
+One effective way of introducing higher-level structure into generative music systems
+is through /Markov chains/.
+
+A Markov chain, in essence, is a system that probabilistically transitions between states.
+
+This can work very well for musical structure, because:
+- There's an innate unpredictability that's lacking in deterministic systems, which lends itself particularly well to electronic music that evolves slowly over time.
+- The composer still has control over which state transitions are likely to occur, by setting transition weights.
+
+**** A Markov chain sequencer
+
+I created a simple Markov chain sequencer in Common Lisp, where:
+- A Markov chain is defined as an adjacency-list graph, where edges are probabilities
+- Each synth event generator is a node in the Markov chain graph.
+- The states of the Markov chain are transitioned at random intervals.
+
+Multiple copies of this sequencer can be active throughout the lifetime of the
+composition, with different synth event generators bound to their nodes.
+
+*** Final musical output
+
+Over Christmas and the new year, I worked on a short piece of music using this
+system, which can be listened to below.
+
+I also kept to a constraint of only using a single synth instrument; a bell-like
+synth using the MiPlaits UGen from the [[https://github.com/v7b1/mi-UGens][Mutable Instruments SuperCollider
+UGens]] (which is included among cl-collider's UGens).
+
+This allowed me to focus more on what I was trying to achieve with the
+compositional aspects. I also decided to render the audio and consider the piece
+"finished" relatively early, rather than spend too long working on it. I think
+overall, I'll be able to progress faster in what I'm trying to achieve with this
+system if I don't spend too long on one composition at a time, and work towards
+longer, more complex pieces.
+
+#+begin_export markdown
+{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=3461835501/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/" href=https://liamwyllie.bandcamp.com/track/1 >}}
+#+end_export
+
+** Being More Organised With Emacs
+** A quick update from me: my new job and some of the other things I've been working on
+:PROPERTIES:
+:EXPORT_FILE_NAME: a-quick-update
+:EXPORT_DATE: 2026-12-01
+:EXPORT_HUGO_TAGS: music emacs nix
+:END:
+
+It's been a while since I posted, and I had been wanting to move the blog to a new domain and start posting more actively.
+
+One of my issues with writing has always been that I have a huge backlog of writings that could become posts, but I end up delaying publishing anything, instead of just creating small, regular updates like I should be doing!
+
+From now on, I want to try doing that.
+
+I experimented a little bit with using LLMs to help with drafting and writing a couple of previous posts, but that felt pretty gross and wasn't actually very useful. I think the main thing with writing for me is to make it habitual and reduce the cognitive friction of sitting down to write up my thoughts. LLMs often just make things worse in that regard and I start getting this brain fog where I become too reliant on them. As mentioned, breaking my ideas down into smaller posts instead of procrastinating on these huge posts that never get published is also important...
+
+*** My new job at Neo4j
+
+I've been working at Neo4j for the past 6 months as a software engineer in the developer surface team, and it's been going very well :)
+
+This domain (developer CLIs, API servers and SDKs) is becoming increasingly AI-centric, in the sense of "agents" becoming bigger consumers of these surfaces than actual human developers. I have mixed feelings about this (and generative AI in general at this point), but it's certainly an interesting area to be working in right now, particularly at a company like Neo4j which is benefitting from this AI boom.
+
+*** A couple of personal projects I'm working on
+**** The next evolution of my electronic music ideas
+There's this system I'm building which I plan to open source and elaborate upon further in a future post, but it's not quite ready yet... There is a diagram here for now.
+
+It continues with the cl-collider stuff I was doing previously, but I've also been working more with Renoise and MIDI.
+
+#+caption: molt architecture
+#+attr_html: :class align-center :alt molt architecture
+[[file:../static/images/molt-architecture.svg]]
+
+**** Refining my personal developer environment and ways of working
+I've also been leveling up my Emacs and Nix setups a lot in the past 6 months!
+
+At home, I switched back to NixOS on my desktop PC. This is what I'm making music on when I'm not gaming or programming. I've had an enjoyable time refining my understanding of Nix, NixOS, flakes etc. however I still find the language and ecosystem a bit opaque and hard to work with at times. I really like the idea of GuixSD as an alternative, but it doesn't feel as practical as Nix to me, since I benefit a lot from things like nix-darwin and certain propretiary softwares for work...
+
+Speaking of work, I've started to run NixOS VMs on my MacOS work laptop. This has some pretty nice properties:
+- My Emacs setup can be identical across home and work projects, with no MacOS-specific hacks being needed:
+   - This includes system dependencies like treesitter grammars that can be more annoying to manage on multiple machines.
+- I've eliminated the performance issues that were plaguing me on my MacOS work laptop!
+  - I think this is due to corporate security software...
+  - But also GUI rendering; I've switched back to terminal Emacs as a result of the VM-based setup.
+    - There was definitely some slow Emacs rendering happening due to my HiDPI monitor previously that is gone.
+
+I've definitely reached a new level of productivity and satisfaction with my setup, I just need to actually do something useful with it now :p
+
+#+caption: work laptop architecture
+#+attr_html: :class align-center :alt work laptop architecture
+[[file:../static/images/work-laptop-architecture.svg]]
+
+*** Conclusion
+
+This post felt a lot easier to write than usual actually, like a weight has been
+lifted in some way. Hopefully I'll be able to keep up the momentum and be more
+prolific with these posts (while keeping them interesting).

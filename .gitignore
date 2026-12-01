@@ -1,0 +1,5 @@
+.direnv
+.hugo_build.lock
+public
+resources
+content
