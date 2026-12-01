@@ -4,4 +4,4 @@ build:
 
 run:
 	ox-hugo-export
-	hugo serve -D -p 3000 --baseURL=http://localhost:3000
+	hugo serve -D -p 8000 --baseURL=http://localhost:8000
