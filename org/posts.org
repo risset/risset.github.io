@@ -1,6 +1,5 @@
 #+hugo_base_dir: ../
 #+hugo_section: posts
-#+hugo_auto_set_lastmod: nil
 #+options: author:nil num:nil
 
 * Posts
