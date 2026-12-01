@@ -276,7 +276,7 @@ Over time, I may gradually start increasing the amount of compositional work tha
 You can listen to my latest composition for free below:
 
 #+begin_export markdown
-{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=2354509927/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/emerge-v1 >}}
+{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=2354509927/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/emerge-v1 title="emerge_v1 by Liam Wyllie" >}}
 #+end_export
 
 ** How I Compose Electronic Music (Part 2)
@@ -407,7 +407,7 @@ system if I don't spend too long on one composition at a time, and work towards
 longer, more complex pieces.
 
 #+begin_export markdown
-{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=3461835501/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/" href=https://liamwyllie.bandcamp.com/track/1 >}}
+{{< bandcamp src=https://bandcamp.com/EmbeddedPlayer/track=3461835501/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/ href=https://liamwyllie.bandcamp.com/track/1 title="1 by Liam Wyllie" >}}
 #+end_export
 
 ** Being More Organised With Emacs
