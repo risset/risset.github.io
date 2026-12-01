@@ -41,5 +41,8 @@ menu:
       url: "/tags/"
 
 markup:
+  goldmark:
+    renderer:
+      unsafe: true
   highlight:
     style: dracula
